@@ -1,0 +1,20 @@
+# Local runtime / generated files
+response
+*.pem
+*.key
+*.crt
+*.csr
+*.srl
+k8s/tls-secret.yaml
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.log
+
+# Local kubeconfig (never commit credentials)
+kubeconfig
+*.kubeconfig
