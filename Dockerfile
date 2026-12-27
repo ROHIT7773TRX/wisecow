@@ -11,9 +11,12 @@ ENV DEBIAN_FRONTEND=noninteractive \
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         fortune-mod \
+        fortunes-min \
         cowsay \
         netcat-openbsd && \
     rm -rf /var/lib/apt/lists/* && \
+    fortune >/dev/null && \
+    cowsay "ready" >/dev/null && \
     groupadd --gid 1000 wisecow && \
     useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash wisecow
 

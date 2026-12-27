@@ -13,22 +13,33 @@ cleanup() {
 trap cleanup INT TERM
 
 get_api() {
-	read -r line
-	echo "$line"
+	local first=1
+	local line
+	while IFS= read -r line; do
+		line="${line%$'\r'}"
+		if [ "$first" -eq 1 ]; then
+			echo "$line"
+			first=0
+		fi
+		[ -z "$line" ] && break
+	done
 }
 
 handleRequest() {
-	# 1) Process the request
+	# 1) Process request line and drain remaining headers to prevent nc SIGPIPE
 	get_api
-	mod=$(fortune)
+	mod="$(fortune 2>/dev/null || echo 'Stay curious!')"
+	body="<pre>$(cowsay "$mod")</pre>"$'\n'
+	content_length="$(printf '%s' "$body" | wc -c)"
 
-	cat <<EOF > "$RSPFILE"
-HTTP/1.1 200 OK
-Content-Type: text/html; charset=utf-8
-Connection: close
-
-<pre>$(cowsay "$mod")</pre>
-EOF
+	{
+		printf 'HTTP/1.1 200 OK\r\n'
+		printf 'Content-Type: text/html; charset=utf-8\r\n'
+		printf 'Content-Length: %s\r\n' "$content_length"
+		printf 'Connection: close\r\n'
+		printf '\r\n'
+		printf '%s' "$body"
+	} > "$RSPFILE"
 }
 
 prerequisites() {
