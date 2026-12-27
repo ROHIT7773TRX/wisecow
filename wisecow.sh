@@ -4,7 +4,10 @@ SRVPORT="${SRVPORT:-4499}"
 RSPFILE="response"
 
 rm -f "$RSPFILE"
-mkfifo "$RSPFILE"
+mkfifo "$RSPFILE" || {
+	echo "Failed to create FIFO $RSPFILE" >&2
+	exit 1
+}
 
 cleanup() {
 	rm -f "$RSPFILE"

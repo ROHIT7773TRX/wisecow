@@ -18,7 +18,9 @@ RUN apt-get update && \
     fortune >/dev/null && \
     cowsay "ready" >/dev/null && \
     groupadd --gid 1000 wisecow && \
-    useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash wisecow
+    useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash wisecow && \
+    mkdir -p /app && \
+    chown wisecow:wisecow /app
 
 WORKDIR /app
 
