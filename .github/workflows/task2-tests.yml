@@ -1,0 +1,54 @@
+name: Task 2 System Ops Tests
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "task2-system-ops/**"
+      - ".github/workflows/task2-tests.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "task2-system-ops/**"
+      - ".github/workflows/task2-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-task2:
+    name: Test System Health & Backup Scripts
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s task2-system-ops/tests -v
+
+      - name: Smoke test system_health_monitor.py on Ubuntu runner
+        run: |
+          python3 task2-system-ops/system_health_monitor.py \
+            --cpu-threshold 99 \
+            --mem-threshold 99 \
+            --disk-threshold 99 \
+            --max-processes 5000 \
+            --log-file /tmp/health.log \
+            --json-report /tmp/health.json
+          cat /tmp/health.json
+
+      - name: Smoke test automated_backup.py (local mode)
+        run: |
+          mkdir -p /tmp/backup_src /tmp/backup_dst
+          echo "wisecow task 2 backup smoke test" > /tmp/backup_src/test.txt
+          python3 task2-system-ops/automated_backup.py \
+            --source /tmp/backup_src \
+            --mode local \
+            --dest-dir /tmp/backup_dst \
+            --log-file /tmp/backup.log \
+            --report-file /tmp/backup_report.json
+          cat /tmp/backup_report.json
